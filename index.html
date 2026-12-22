@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direksiyon laboratuvarı</title>
+<meta name="claude:search" content="Formula Student direksiyon sistemi için etkileşimli simülasyon. İki pinyon–kremayer sistemi (M2 Z13, Z15, Z16, Z17, M1,5 Z19 helisel veya özel) yan yana karşılaştırılır. Direksiyon kaydırıcısı ön tekerleri üstten görünüşte döndürür; teker açıları, Ackermann, direksiyon oranı, dönüş yarıçapı ve grafikler canlı gösterilir. Hardpoint değerleri ayarlanabilir.">
+<style>
+:root{--bg:#f3f5f9;--fg:#141a22;--mu:#5d6877;--bd:#dbe0e8;--cd:#fff;--a:#2563eb;--b:#f08a24;--g:#16a34a;--r:#dc2626;--sh:0 6px 22px rgba(20,30,50,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e8edf4;--mu:#93a0b2;--bd:#262e39;--cd:#151b23;--a:#60a5fa;--b:#fb9f4a;--g:#4ade80;--r:#f87171;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e8edf4;--mu:#93a0b2;--bd:#262e39;--cd:#151b23;--a:#60a5fa;--b:#fb9f4a;--g:#4ade80;--r:#f87171;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+header{padding:18px;border-radius:18px;margin-bottom:14px;color:#fff;background:linear-gradient(120deg,#1d4ed8,#7c3aed 60%,#f08a24)}
+h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+h2{font-size:14px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
+select,input,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 9px;min-width:0}
+input[type=number]{width:100%}button{cursor:pointer}button.on,button.p:hover{background:var(--a);color:#fff;border-color:var(--a)}
+input[type=range]{width:100%;padding:0;height:34px;accent-color:var(--a);background:none;border:0}
+.big{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mu)}.big b{font-size:30px;color:var(--fg);font-variant-numeric:tabular-nums}
+.sys{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sys>div{border:2px solid var(--c);border-radius:14px;padding:10px}.sys h3{margin:0 0 8px;font-size:15px;color:var(--c)}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.single .sys{grid-template-columns:1fr}.single #sb,.single .cb,.single .cd{display:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 5px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}
+th{font-size:12px}.ta{color:var(--a)}.tb{color:var(--b)}td.ta,td.tb{font-weight:600}.cd{color:var(--mu)}
+canvas{width:100%;display:block;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}.top{display:grid;grid-template-columns:1.05fr 1fr;gap:14px}}
+@media(max-width:560px){.sys{grid-template-columns:1fr}.f{grid-template-columns:repeat(3,1fr)}}
+.warn{color:var(--r);font-size:12px;min-height:16px}
+details summary{cursor:pointer;font-weight:600}small{color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Direksiyon laboratuvarı</h1><p>İki pinyon–kremayer sistemini yan yana kıyasla. Kaydırıcıyı sola çekersen araç sola döner.</p></header>
+
+<div class="card">
+ <div class="big"><span>Direksiyon simidi</span><b id="tv">Düz 0°</b></div>
+ <input type="range" id="th" min="-200" max="200" step="0.5" value="0" aria-label="Direksiyon">
+ <div class="big" style="margin-top:-4px"><span>◀ SOL</span><span>SAĞ ▶</span></div>
+ <div class="row" style="margin-top:8px"><button id="play">▶ Otomatik</button><button id="zero">Sıfırla</button>
+ <button class="p" data-v="90">Sol 90°</button><button class="p" data-v="120">Sol 120°</button><button class="p" data-v="135">Sol 135°</button><button class="p" data-v="-135">Sağ 135°</button>
+ <label style="margin:0 0 0 auto"><input type="checkbox" id="cmp" checked style="width:auto"> Karşılaştır (A/B)</label></div>
+ <div class="warn" id="warn"></div>
+</div>
+
+<div class="card"><h2>Sistemler</h2><div class="sys" id="sys"></div></div>
+
+<div class="top">
+ <div class="card"><h2>Üstten görünüş</h2><canvas id="top" width="600" height="660"></canvas>
+  <div class="row" style="justify-content:center;margin-top:8px"><svg id="dial" viewBox="-50 -50 100 100" width="96" height="96"><circle r="40" fill="none" stroke="var(--mu)" stroke-width="5"/><g id="dg"><line x1="0" y1="0" x2="0" y2="-40" stroke="var(--r)" stroke-width="4"/><line x1="0" y1="0" x2="-35" y2="20" stroke="var(--mu)" stroke-width="4"/><line x1="0" y1="0" x2="35" y2="20" stroke="var(--mu)" stroke-width="4"/></g><circle r="6" fill="var(--mu)"/></svg><small>Direksiyon simidi (sürücü gözüyle)</small></div></div>
+ <div class="card"><h2>Canlı değerler</h2><table id="tb"></table></div>
+</div>
+
+<div class="card"><h2>Grafikler</h2><div class="two"><canvas id="g1" width="500" height="340"></canvas><canvas id="g2" width="500" height="340"></canvas><canvas id="g3" width="500" height="340"></canvas><canvas id="g4" width="500" height="340"></canvas></div></div>
+
+<div class="card"><details><summary>Süspansiyon / geometri ayarları (varsayılan: hardpoint tablosu)</summary>
+ <div class="f" id="gf" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+ <div class="row" style="margin-top:10px"><button id="gr">Varsayılana dön</button><small id="gi"></small></div></details></div>
+<small>Model: kingpin ekseni etrafında dönme, tie rod boyu sabit (toe = 0), sağ teker sol tekerin aynası. Lastik 456 × 205 mm. Konik kutu 1:1 kabul edildi. Ön hesap, doğrulama gerekir.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id),R=180/Math.PI,V=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const f=(x,n=1)=>isFinite(x)?x.toFixed(n).replace('.',','):'–',cot=x=>1/Math.tan(x/R);
+const G0={lca:[-10,-625,-110],uca:[10,-580,110],T0:[97,-560,-77.8],ix:97,iz:-90,wcy:662.5,wb:1475};let G=JSON.parse(JSON.stringify(G0));
+const PRE={z13:['M2 Z13 (düz)',2,13,0,18],z15:['M2 Z15 (düz)',2,15,0,18],z16:['M2 Z16 (düz)',2,16,0,18],z17:['M2 Z17 (düz)',2,17,0,18],z19:['M1,5 Z19 (helisel)',1.5,19,15,22],ozel:['Özel',2,16,0,18]};
+const SY={a:{pre:'z13',m:2,z:13,b:0,N:18,yi:235},b:{pre:'z16',m:2,z:16,b:0,N:18,yi:235}};
+function kin(yi){const{lca,uca,T0}=G,I0=[G.ix,-yi,G.iz],WC=[0,-G.wcy,0];let u=V(uca,lca);const n=Math.hypot(...u);u=u.map(x=>x/n);
+ const rot=(v,a)=>{const c=Math.cos(a),s=Math.sin(a),k=cr(u,v),d=dot(u,v)*(1-c);return v.map((x,i)=>x*c+k[i]*s+u[i]*d)};
+ const L=Math.hypot(...V(T0,I0)),dOf=a=>{const r=rot(V(T0,lca),a),T=lca.map((x,i)=>x+r[i]),dz=T[2]-I0[2],dx=T[0]-I0[0],q=L*L-dx*dx-dz*dz;return q<0?NaN:T[1]+Math.sqrt(q)-I0[1]};
+ const yaw=a=>{const q=rot([-1,0,0],a);return Math.atan2(-q[1],-q[0])*R};
+ let all=[],mx=-1e9,im=0;for(let a=-0.9;a<=0.9;a+=0.0006){const d=dOf(a);if(!isNaN(d)){all.push([a,d]);if(d>mx){mx=d;im=all.length-1}}}
+ const AA=[],DD=[],YY=[];for(let i=0;i<=im;i++){AA.push(all[i][0]);DD.push(all[i][1]);YY.push(yaw(all[i][0]))}
+ const itp=(X,Y,x)=>{if(x<=X[0])return Y[0];if(x>=X[X.length-1])return Y[Y.length-1];let l=0,h=X.length-1;while(h-l>1){const m=(l+h)>>1;X[m]<=x?l=m:h=m}return Y[l]+(Y[h]-Y[l])*(x-X[l])/(X[h]-X[l])};
+ const v=V(T0,lca),pp=dot(v,u),arm=Math.hypot(...v.map((x,i)=>x-pp*u[i]));
+ return{DM:DD[DD.length-1],L,arm,KPI:Math.atan2(Math.abs(u[1]),u[2])*R,cas:Math.atan2(u[0],u[2])*R,aL:d=>itp(DD,YY,d),dOfYaw:y=>itp(YY,DD,y),
+  st(d,side){const sg=side==='L'?1:-1,a=itp(DD,AA,side==='L'?d:-d),c=rot(V(WC,lca),a),q=rot([-1,0,0],a),t=rot(V(T0,lca),a);return{c:[lca[0]+c[0],sg*(lca[1]+c[1])],f:[q[0],sg*q[1]],T:[lca[0]+t[0],sg*(lca[1]+t[1])],I:[G.ix,sg*(side==='L'?-yi+d:-yi-d)]}}}}
+const TR=()=>2*G.wcy,ideal=i=>Math.atan(1/(cot(i)+TR()/G.wb))*R;
+function ev(S,th){const c=Math.cos(S.p.b/R),pt=Math.PI*S.p.m/c,s=S.p.z*pt,r=S.p.m*S.p.z/(2*c),k=S.k,lim=.96*k.DM;
+ let d=s*th/360,cl=Math.abs(d)>lim;d=Math.max(-lim,Math.min(lim,d));const dl=k.aL(d),dr=-k.aL(-d),i=d>=0?dl:-dr,o=d>=0?dr:-dl,t=Math.abs(th)>.5;
+ const tog=k.DM/s*360,safe=180*(S.p.N-2)/S.p.z,use=Math.min(.95*tog,safe),dm=s*use/360,Ri=G.wb/Math.tan(Math.max(i,.01)/R);
+ return{s,r,d,i,o,cl,df:i-o,id:ideal(i),ack:t?(cot(o)-cot(i))/(TR()/G.wb)*100:NaN,rat:t?Math.abs(th)/((i+o)/2):360/(s*(k.aL(.5)-k.aL(-.5))),i0:360/(s*(k.aL(.5)-k.aL(-.5))),tog,safe,use,mi:k.aL(dm),mo:-k.aL(-dm),dp:2*r,F:4/(r/1000),
+  Rc:t?(Ri+TR()/2)/1000:NaN,Do:t?2*(Math.hypot(Ri+TR(),G.wb)+102.5)/1000:NaN,L:k.L,s,lim:s>0?0:0}}
+const ROWS=[['Kremayer yolu (anlık)','mm',1,e=>e.d],['İç teker','°',1,e=>e.i],['Dış teker','°',1,e=>e.o],['İç − dış','°',1,e=>e.df],['İdeal dış (Ackermann)','°',1,e=>e.id],['Ackermann','%',0,e=>e.ack],['Genel oran (anlık)',': 1',1,e=>e.rat],['Oran (merkez)',': 1',2,e=>e.i0],
+ ['Pinyon turu başına yol','mm',1,e=>e.s],['Pinyon bölüm çapı','mm',1,e=>e.dp],['Kutu 4 Nm → kremayer kuvveti','N',0,e=>e.F],['Toggle (ölü nokta)','°',0,e=>e.tog],['Diş sınırı (güvenli)','°',0,e=>e.safe],['Kullanım sınırı','°',0,e=>e.use],['Sınırda iç / dış teker','°',1,e=>e.mi,e=>e.mo],
+ ['Dönüş yarıçapı (arka aks)','m',2,e=>e.Rc],['Dış lastik dönüş çapı','m',2,e=>e.Do],['Tie rod boyu','mm',1,e=>e.L]];
+let th=0,EV={};
+function upd(){for(const x of['a','b']){const p=SY[x];if(!(p.m>0&&p.z>2&&p.yi>50))continue;SY[x].k=kin(p.yi);SY[x].p=p}draw()}
+function sysUI(){const h=x=>{const p=SY[x],c=x==='a'?'var(--a)':'var(--b)';return`<div id="s${x}" style="--c:${c}"><h3>Sistem ${x.toUpperCase()}</h3><label>Pinyon / kremayer</label><select data-s="${x}" data-k="pre">${Object.entries(PRE).map(([k,v])=>`<option value="${k}"${k===p.pre?' selected':''}>${v[0]}</option>`).join('')}</select>
+ <div class="f">${[['m','Modül'],['z','Diş Z'],['b','Helis β°'],['N','Krem. diş'],['yi','Rot. iç Y']].map(([k,l])=>`<div><label>${l}</label><input type="number" step="any" data-s="${x}" data-k="${k}" value="${p[k]}"></div>`).join('')}</div></div>`};$('sys').innerHTML=h('a')+h('b')}
+const GF=[['T0',0,'Tie rod dış X'],['T0',1,'Tie rod dış Y'],['T0',2,'Tie rod dış Z'],['lca',0,'LCA dış X'],['lca',1,'LCA dış Y'],['lca',2,'LCA dış Z'],['uca',0,'UCA dış X'],['uca',1,'UCA dış Y'],['uca',2,'UCA dış Z'],['ix',-1,'Rot. iç X'],['iz',-1,'Rot. iç Z'],['wcy',-1,'Yarı iz (mm)'],['wb',-1,'Dingil mesafesi']];
+function gfUI(){$('gf').innerHTML=GF.map(([k,i,l],n)=>`<div><label>${l}</label><input type="number" step="any" data-g="${n}" value="${i<0?G[k]:G[k][i]}"></div>`).join('')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.s){const p=SY[t.dataset.s],k=t.dataset.k;if(k==='pre'){p.pre=t.value;const v=PRE[t.value];if(t.value!=='ozel'){[p.m,p.z,p.b,p.N]=v.slice(1);document.querySelectorAll(`[data-s=${t.dataset.s}]`).forEach(q=>{if(q.dataset.k!=='pre'&&q.dataset.k!=='yi')q.value=p[q.dataset.k]})}}else{p[k]=+t.value;p.pre='ozel';document.querySelector(`select[data-s=${t.dataset.s}]`).value='ozel'}upd()}
+ else if(t.dataset.g){const[k,i]=GF[+t.dataset.g];const v=+t.value;if(isNaN(v))return;i<0?G[k]=v:G[k][i]=v;upd()}});
+$('th').oninput=()=>{th=-$('th').value;draw()};
+$('zero').onclick=()=>{stop();$('th').value=0;th=0;draw()};document.querySelectorAll('.p').forEach(b=>b.onclick=()=>{stop();$('th').value=-b.dataset.v;th=+b.dataset.v;draw()});
+$('cmp').onchange=()=>{document.body.classList.toggle('single',!$('cmp').checked);draw()};
+$('gr').onclick=()=>{G=JSON.parse(JSON.stringify(G0));gfUI();upd()};
+let tm=0,t0=0;const stop=()=>{if(tm){cancelAnimationFrame(tm);tm=0;$('play').classList.remove('on');$('play').textContent='▶ Otomatik'}};
+$('play').onclick=()=>{if(tm)return stop();$('play').classList.add('on');$('play').textContent='■ Durdur';t0=performance.now();const fr=n=>{const A=.9*Math.min(EV.a.use,$('cmp').checked?EV.b.use:1e9);th=A*Math.sin((n-t0)/1700);$('th').value=-th;draw();tm=requestAnimationFrame(fr)};tm=requestAnimationFrame(fr)};
+const cs=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function sz(c,r){const w=c.clientWidth,d=window.devicePixelRatio||1;c.width=w*d;c.height=w*r*d;c.style.height=w*r+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,w*r]}
+function draw(){const two=$('cmp').checked;EV.a=ev(SY.a,th);EV.b=ev(SY.b,th);const C={fg:cs('--fg'),mu:cs('--mu'),bd:cs('--bd'),a:cs('--a'),b:cs('--b'),g:cs('--g'),r:cs('--r'),cd:cs('--cd')};
+ $('tv').textContent=Math.abs(th)<.05?'Düz 0°':(th>0?'Sol ':'Sağ ')+f(Math.abs(th),1)+'°';$('dg').setAttribute('transform','rotate('+(-th)+')');
+ $('warn').textContent=[EV.a.cl?'A: toggle sınırı!':'',two&&EV.b.cl?'B: toggle sınırı!':'',th>EV.a.safe||Math.abs(th)>EV.a.safe?'A: kremayer dişi bitiyor':'',two&&Math.abs(th)>EV.b.safe?'B: kremayer dişi bitiyor':''].filter(Boolean).join('  ·  ');
+ let h=`<tr><th></th><th class="ta">A</th><th class="tb cb">B</th><th class="cd">Δ (B−A)</th></tr>`;
+ for(const[l,u,n,g,g2]of ROWS){const a=g(EV.a),b=g(EV.b),fm=(v,w)=>g2?f(v,n)+' / '+f(w,n):f(v,n);const dl=g2?'':(isFinite(a)&&isFinite(b)?(b-a>=0?'+':'')+f(b-a,n):'–');
+  h+=`<tr><td>${l} <small>${u}</small></td><td class="ta">${fm(a,g2&&g2(EV.a))}</td><td class="tb cb">${fm(b,g2&&g2(EV.b))}</td><td class="cd">${dl}</td></tr>`}
+ h+=`<tr><td>Tork (A = 1)</td><td class="ta">1,00</td><td class="tb cb">${f(EV.b.r/EV.a.r,2)}</td><td class="cd">${f(EV.b.r/EV.a.r-1,2)}</td></tr>`;$('tb').innerHTML=h;
+ $('gi').textContent='Tie rod boyu A: '+f(EV.a.L,1)+' mm · direksiyon kolu: '+f(SY.a.k.arm,1)+' mm · KPI '+f(SY.a.k.KPI,1)+'° · caster '+f(SY.a.k.cas,1)+'°';
+ drawTop(C,two);graphs(C,two)}
+function drawTop(C,two){const[c,w,h]=sz($('top'),1.1);c.clearRect(0,0,w,h);const WB=G.wb,k=w/(2*G.wcy+620),X=y=>w/2+y*k,Y=x=>(x+320)*k+12;
+ const poly=(p,fl,st,lw,da)=>{c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](X(q[1]),Y(q[0])));c.closePath();if(fl){c.fillStyle=fl;c.fill()}if(st){c.setLineDash(da||[]);c.strokeStyle=st;c.lineWidth=lw||1;c.stroke();c.setLineDash([])}};
+ const ln=(p,q,col,lw)=>{c.beginPath();c.moveTo(X(p[1]),Y(p[0]));c.lineTo(X(q[1]),Y(q[0]));c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.stroke()};
+ const wh=(s,fl,st,da)=>{const f=s.f,n=[-f[1],f[0]],q=(a,b)=>[s.c[0]+f[0]*a+n[0]*b,s.c[1]+f[1]*a+n[1]*b];poly([q(228,102.5),q(228,-102.5),q(-228,-102.5),q(-228,102.5)],fl,st,1.6,da)};
+ const tx=(s,x,y,col)=>{c.fillStyle=col;c.font='600 11px system-ui,sans-serif';c.textAlign='center';c.fillText(s,X(y),Y(x))};
+ poly([[-330,-370],[-330,370],[WB+250,370],[WB+250,-370]],'rgba(130,140,160,.12)',C.bd,1.2);poly([[240,-180],[240,180],[950,180],[950,-180]],'rgba(130,140,160,.16)',C.bd,1);
+ [-1,1].forEach(s=>wh({c:[WB,s*G.wcy],f:[-1,0]},C.mu+'88',C.mu));
+ for(const x of two?['b','a']:['a']){const S=SY[x],e=EV[x],col=x==='a'?C.a:C.b,L=S.k.st(e.d,'L'),Rr=S.k.st(e.d,'R');
+  [L,Rr].forEach(q=>{ln(q.T,q.I,col,3);wh(q,x==='a'?col+'55':col+'22',col,x==='b'?[5,3]:null)});
+  ln([G.ix,-S.yi+e.d],[G.ix,S.yi+e.d],col,x==='a'?7:3.5);c.beginPath();c.arc(X(0),Y(G.ix),e.r*k*2,0,7);c.strokeStyle=col;c.lineWidth=2;c.setLineDash(x==='b'?[4,3]:[]);c.stroke();c.setLineDash([])}
+ poly([[G.ix-14,-170],[G.ix-14,170],[G.ix+14,170],[G.ix+14,-170]],null,C.mu,1,[3,3]);
+ ln([G.ix,0],[51,0],C.g,4);ln([51,0],[311,0],C.g,3);poly([[21,-32],[21,32],[81,32],[81,-32]],C.g,C.fg,1);
+ c.beginPath();c.ellipse(X(0),Y(311),135*k,103*k,0,0,7);c.strokeStyle=C.fg;c.lineWidth=3;c.stroke();
+ for(let i=0;i<3;i++){const a=(-th+i*120)/R;c.beginPath();c.moveTo(X(0),Y(311));c.lineTo(X(Math.sin(a)*135),Y(311-Math.cos(a)*103));c.strokeStyle=i?C.mu:C.r;c.lineWidth=3;c.stroke()}
+ tx('↑ ÖN',-345,0,C.mu);tx('SOL',-345,-G.wcy,C.mu);tx('SAĞ',-345,G.wcy,C.mu);tx('Redüktör',-10,0,C.mu);tx('Direksiyon',450,0,C.mu);
+ [['a',C.a],['b',C.b]].forEach(([x,col])=>{if(x==='b'&&!two)return;const e=EV[x],s=th>=0?-1:1;tx(x.toUpperCase()+': iç '+f(e.i,1)+'°  dış '+f(e.o,1)+'°',x==='a'?-290:-262,0,col)})}
+function plot(id,xm,y0,y1,xl,yl,ser,mk,pts){const[c,w,h]=sz($(id),.68),C={mu:cs('--mu'),bd:cs('--bd')},l=40,r=8,t=10,b=28,sx=v=>l+v/xm*(w-l-r),sy=v=>h-b-(v-y0)/(y1-y0)*(h-t-b);c.font='11px system-ui,sans-serif';c.fillStyle=C.mu;c.strokeStyle=C.bd;c.lineWidth=1;
+ const xs=xm>120?30:20,st=(y1-y0)/5,ys=Math.pow(10,Math.floor(Math.log10(st)))*([1,2,5,10].find(m=>m*Math.pow(10,Math.floor(Math.log10(st)))>=st));c.textAlign='center';for(let v=0;v<=xm;v+=xs){c.beginPath();c.moveTo(sx(v),t);c.lineTo(sx(v),h-b);c.stroke();c.fillText(v,sx(v),h-b+13)}
+ c.textAlign='right';for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys){c.beginPath();c.moveTo(l,sy(v));c.lineTo(w-r,sy(v));c.stroke();c.fillText(f(v,ys<1?1:0),l-4,sy(v)+4)}
+ c.textAlign='center';c.fillText(xl,(l+w-r)/2,h-3);c.save();c.translate(10,(t+h-b)/2);c.rotate(-Math.PI/2);c.fillText(yl,0,0);c.restore();
+ ser.forEach(s=>{c.beginPath();s.p.forEach((q,i)=>c[i?'lineTo':'moveTo'](sx(q[0]),sy(q[1])));c.setLineDash(s.d||[]);c.strokeStyle=s.c;c.lineWidth=s.w||2.2;c.stroke();c.setLineDash([])});
+ if(mk!=null){c.beginPath();c.moveTo(sx(mk),t);c.lineTo(sx(mk),h-b);c.strokeStyle=cs('--r');c.lineWidth=1;c.stroke()}pts.forEach(q=>{c.beginPath();c.arc(sx(q[0]),sy(q[1]),4.5,0,7);c.fillStyle=q[2];c.fill()});
+ c.textAlign='left';ser.filter(s=>s.l).forEach((s,i)=>{c.fillStyle=s.c;c.fillText(s.l,l+6,t+12+i*13)})}
+function graphs(C,two){const xs=two?['a','b']:['a'],xm=Math.max(60,Math.ceil(Math.max(...xs.map(x=>EV[x].use))/10)*10),at=Math.abs(th),N=70;
+ const crv={};xs.forEach(x=>{const S=SY[x],e=EV[x];crv[x]=[];for(let j=0;j<=N;j++){const T=xm*j/N,v=ev(S,T);crv[x].push([T,v.i,v.o,v.ack,v.id,v.rat])}});
+ const col=x=>x==='a'?C.a:C.b,ser1=[],ser2=[],ser3=[],ser4=[];
+ xs.forEach(x=>{const d=x==='a'?null:[6,4],U=x.toUpperCase();ser1.push({p:crv[x].map(q=>[q[0],q[1]]),c:col(x),d,l:U+' iç'},{p:crv[x].map(q=>[q[0],q[2]]),c:col(x),d:[2,3],w:1.8,l:U+' dış'});
+  ser2.push({p:crv[x].slice(1).map(q=>[q[0],q[3]]),c:col(x),d,l:U+' Ackermann %'});ser4.push({p:crv[x].slice(1).map(q=>[q[0],q[5]]),c:col(x),d,l:U+' oran'})});
+ ser2.push({p:[[0,100],[xm,100]],c:C.g,d:[4,4],w:1.2,l:'%100'});
+ if(two)ser3.push({p:crv.a.map((q,i)=>[q[0],crv.b[i][1]-q[1]]),c:C.b,l:'B−A iç teker'},{p:crv.a.map((q,i)=>[q[0],crv.b[i][2]-q[2]]),c:C.a,d:[3,3],l:'B−A dış teker'});
+ const m=x=>EV[x];const p1=[],p2=[],p4=[];xs.forEach(x=>{p1.push([at,m(x).i,col(x)],[at,m(x).o,col(x)]);if(isFinite(m(x).ack))p2.push([at,m(x).ack,col(x)]);p4.push([at,m(x).rat,col(x)])});
+ plot('g1',xm,0,45,'Direksiyon açısı [°]','Teker açısı [°]',ser1,at,p1);plot('g2',xm,60,125,'Direksiyon açısı [°]','Ackermann [%]',ser2,at,p2);
+ const dm=Math.max(2,...ser3.flatMap(s=>s.p.map(q=>Math.abs(q[1]))));plot('g3',xm,two?-dm:-1,two?dm:1,'Direksiyon açısı [°]','Fark B−A [°]',ser3,at,two?[[at,m('b').i-m('a').i,C.b],[at,m('b').o-m('a').o,C.a]]:[]);
+ plot('g4',xm,4,10,'Direksiyon açısı [°]','Genel oran θ/δort',ser4,at,p4)}
+sysUI();gfUI();upd();addEventListener('resize',draw);
+</script>
+</body>
+</html>
